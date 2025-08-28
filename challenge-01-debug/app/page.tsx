@@ -8,23 +8,24 @@ export default function TeamDashboard() {
 	const [users, setUsers] = useState<User[]>([])
 	const [loading, setLoading] = useState<boolean>(false)
 	const [selectedUser, setSelectedUser] = useState<User | null>()
-	const [error, setError] = useState<string>('')
+	const [error, setError] = useState<string | null>(null)
 	const [selectedDepartment, setSelectedDepartment] = useState<string>('')
 	const [lastUpdate, setLastUpdate] = useState<string>('')
 	const [windowWidth, setWindowWidth] = useState(0)
 
 	const fetchUsers = async () => {
 		setLoading(true)
-		setError('')
 
 		try {
 			const url = selectedDepartment ? `/api/users?department=${selectedDepartment}` : '/api/users'
 			const { data } = await axios.get<ApiResponse>(url)
-			
+
+			setError(null)
 			setUsers(data.users || [])
 			setLastUpdate(new Date().toLocaleString())
 		} catch (error) {
 			console.log('Error fetching users')
+			setUsers([])
 			setError('Failed to load users. Please try again.')
 		} finally {
 			setLoading(false)
