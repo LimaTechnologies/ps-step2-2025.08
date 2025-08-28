@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { User, ApiResponse } from './types'
+import { User, ApiResponse } from '@/app/types'
+import axios from "axios"
 
 export default function TeamDashboard() {
 	const [users, setUsers] = useState<User[]>([])
@@ -18,8 +19,8 @@ export default function TeamDashboard() {
 
 		try {
 			const url = selectedDepartment ? `/api/users?department=${selectedDepartment}` : '/api/users'
-			const response = await fetch(url)
-			const data = await response.json()
+			const { data } = await axios.get<ApiResponse>(url)
+			
 			setUsers(data.users || [])
 			setLastUpdate(new Date().toLocaleString())
 		} catch (error) {
@@ -38,7 +39,11 @@ export default function TeamDashboard() {
 		}
 		window.addEventListener('resize', handleResize)
 		handleResize()
-	}, [fetchUsers])
+
+		return () => {
+			window.removeEventListener('resize', handleResize)
+		}
+	}, [selectedDepartment])
 
 	const handleUserSelect = (user: User) => {
 		setSelectedUser(user)
@@ -54,12 +59,7 @@ export default function TeamDashboard() {
 	}
 
 	const handleDeleteUser = (userId: number) => {
-		const currentUsers = users
-		const userIndex = currentUsers.findIndex((u) => u.id === userId)
-		if (userIndex > -1) {
-			currentUsers.splice(userIndex, 1)
-			setUsers(currentUsers)
-		}
+		setUsers([...users.filter((u) => u.id !== userId)])
 	}
 
 	if (loading && users.length === 0) {
@@ -133,6 +133,7 @@ export default function TeamDashboard() {
 								transition: 'all 0.2s',
 								position: 'relative',
 							}}
+							key={user.id}
 						>
 							<button
 								onClick={(e) => {
