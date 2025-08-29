@@ -26,8 +26,50 @@ describe('Search Relevance Algorithm', () => {
 		}
 	})
 
-	it('should calculate relevance scores correctly', async () => {
+	it('should calculate non-zero relevance scores', async () => {
 		const results = await searchKnowledge('RAG')
+		expect(results.length).to.be.greaterThan(0)
+		expect(results.every(r => r.score > 0)).to.be.true
+	})
+	
+	it('should handle accents/diacritics normalization', async () => {
+		// Buscar termo sem acento deve encontrar resultados com acento
+		const results = await searchKnowledge('semantica')
+		const foundMatch = results.some(r => 
+			r.title.toLowerCase().includes('semântica') || 
+			r.content.toLowerCase().includes('semântica')
+		)
+		expect(foundMatch).to.be.true
+	})
+	
+	it('should handle typos with fuzzy matching', async () => {
+		// Buscar termo com erro de digitação deve encontrar resultados corretos
+		const results = await searchKnowledge('buca')
+		const foundMatch = results.some(r => 
+			r.title.toLowerCase().includes('busca') || 
+			r.content.toLowerCase().includes('busca')
+		)
+		expect(foundMatch).to.be.true
+	})
+	
+	it('should consider multi-term queries', async () => {
+		// Buscar com múltiplos termos deve encontrar documentos relevantes para todos os termos
+		const results = await searchKnowledge('hakutaku busca')
+		expect(results.length).to.be.greaterThan(0)
+		expect(results[0].score).to.be.greaterThan(0)
+	})
+	
+	it('should rank more specific matches higher', async () => {
+		// Documentos com mais ocorrências do termo de busca devem ter score maior
+		const results = await searchKnowledge('IA')
+		
+		if (results.length >= 2) {
+			// Verificar se o primeiro resultado é mais relevante (tem mais ocorrências ou no título)
+			const firstResult = results[0]
+			const secondResult = results[1]
+			
+			expect(firstResult.score).to.be.greaterThan(secondResult.score)
+		}
 
 		// Todos os resultados devem ter score calculado (não 0)
 		results.forEach((result) => {
