@@ -122,10 +122,3 @@ export async function searchKnowledge(query: string, limit = 10): Promise<Search
 
 	return filtered;
 }
-
-// TAREFAS REALIZADAS:
-// ✓ Calcular score baseado em frequência do termo
-// ✓ Título 3x mais relevante que conteúdo
-// ✓ Normalizar acentos: "nao" encontra "não"
-// ✓ Fuzzy matching: "buca" encontra "busca"
-// ✓ Performance: Usando índices invertidos e técnicas de caching seriam próximos passos
